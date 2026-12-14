@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="100%" height="100%">
+  <defs>
+    <linearGradient id="avatarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#avatarGrad)"/>
+  <circle cx="200" cy="140" r="65" fill="url(#accentGrad)"/>
+  <path d="M100 320 C100 240, 300 240, 300 320 Z" fill="url(#accentGrad)"/>
+  <circle cx="200" cy="135" r="55" fill="#FFFFFF" opacity="0.9"/>
+  <path d="M115 320 C115 255, 285 255, 285 320 Z" fill="#FFFFFF" opacity="0.9"/>
+  <text x="200" y="370" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="600" fill="#94A3B8" text-anchor="middle">SR</text>
+</svg>

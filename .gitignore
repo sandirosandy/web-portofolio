@@ -1,0 +1,9 @@
+# Local SQLite database (contains admin credentials & contact messages)
+database/portfolio.sqlite
+database/portfolio.sqlite-wal
+database/portfolio.sqlite-shm
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
