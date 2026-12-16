@@ -96,7 +96,7 @@ function copyDirectory(string $src, string $dst, array $excludeRelPaths = []): v
 function renderPage(string $file, ?string $slug = null): string {
     $phpBin = PHP_BINARY;
     $cmd = escapeshellarg($phpBin)
-        . ' -d extension=mbstring -d extension=fileinfo '
+        . ' -d display_startup_errors=0 -d display_errors=0 -d extension=mbstring -d extension=fileinfo '
         . escapeshellarg(__FILE__)
         . ' --render '
         . escapeshellarg($file);
@@ -125,6 +125,12 @@ function renderPage(string $file, ?string $slug = null): string {
     $exitCode = proc_close($process);
     if ($exitCode !== 0) {
         throw new RuntimeException("Error rendering {$file}" . ($slug ? " ({$slug})" : '') . ": {$stderr}");
+    }
+
+    // Ensure no PHP startup warnings precede <!DOCTYPE html>
+    $doctypePos = stripos($stdout, '<!DOCTYPE html>');
+    if ($doctypePos !== false && $doctypePos > 0) {
+        $stdout = substr($stdout, $doctypePos);
     }
 
     return $stdout;
