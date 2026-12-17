@@ -651,6 +651,22 @@ button, input, textarea, select {
   transform: scale(1.05);
 }
 
+.portfolio-video-badge {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.82);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  backdrop-filter: blur(4px);
+}
+
 .portfolio-card-body {
   padding: 1.5rem;
   display: flex;
@@ -807,6 +823,32 @@ button, input, textarea, select {
   width: 100%;
   max-height: 520px;
   object-fit: cover;
+}
+
+.project-video-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin: 2.5rem 0 3rem;
+}
+
+.project-video-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-lg);
+  background-color: #0f172a;
+}
+
+.project-video-wrapper video,
+.project-video-wrapper iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
 }
 
 .project-content-grid {

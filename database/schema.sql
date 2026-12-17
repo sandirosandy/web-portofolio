@@ -46,6 +46,8 @@ CREATE TABLE IF NOT EXISTS portfolio (
     technologies TEXT,
     result TEXT,
     thumbnail TEXT,
+    video_file TEXT,
+    video_url TEXT,
     year TEXT,
     role TEXT,
     demo_url TEXT,

@@ -57,10 +57,13 @@ require_once INCLUDES_PATH . 'navbar.php';
         </a>
 
         <div style="max-width: 800px;">
-            <span class="portfolio-category-badge" style="font-size: 0.85rem; margin-bottom: 0.75rem; display: inline-block;">
+            <span class="portfolio-category-badge"
+                style="font-size: 0.85rem; margin-bottom: 0.75rem; display: inline-block;">
                 <?= e($project['category_name'] ?? 'General') ?>
             </span>
-            <h1 class="project-title"><?= e($project['title']) ?></h1>
+            <h1 class="project-title">
+                <?= e($project['title']) ?>
+            </h1>
             <?php if (!empty($project['short_description'])): ?>
                 <p style="font-size: 1.2rem; color: var(--text-muted); line-height: 1.6;">
                     <?= e($project['short_description']) ?>
@@ -72,21 +75,27 @@ require_once INCLUDES_PATH . 'navbar.php';
             <?php if (!empty($project['year'])): ?>
                 <div class="project-meta-item">
                     <span class="label">Timeline / Year</span>
-                    <span class="val"><?= e($project['year']) ?></span>
+                    <span class="val">
+                        <?= e($project['year']) ?>
+                    </span>
                 </div>
             <?php endif; ?>
 
             <?php if (!empty($project['role'])): ?>
                 <div class="project-meta-item">
                     <span class="label">My Role</span>
-                    <span class="val"><?= e($project['role']) ?></span>
+                    <span class="val">
+                        <?= e($project['role']) ?>
+                    </span>
                 </div>
             <?php endif; ?>
 
             <?php if (!empty($project['category_name'])): ?>
                 <div class="project-meta-item">
                     <span class="label">Category</span>
-                    <span class="val"><?= e($project['category_name']) ?></span>
+                    <span class="val">
+                        <?= e($project['category_name']) ?>
+                    </span>
                 </div>
             <?php endif; ?>
 
@@ -94,12 +103,14 @@ require_once INCLUDES_PATH . 'navbar.php';
                 <div class="project-meta-item" style="margin-left: auto;">
                     <div class="btn-group">
                         <?php if (!empty($project['demo_url'])): ?>
-                            <a href="<?= e($project['demo_url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                            <a href="<?= e($project['demo_url']) ?>" target="_blank" rel="noopener noreferrer"
+                                class="btn btn-primary btn-sm">
                                 <i class="fa-solid fa-arrow-up-right-from-square"></i> Live Demo
                             </a>
                         <?php endif; ?>
                         <?php if (!empty($project['github_url'])): ?>
-                            <a href="<?= e($project['github_url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+                            <a href="<?= e($project['github_url']) ?>" target="_blank" rel="noopener noreferrer"
+                                class="btn btn-secondary btn-sm">
                                 <i class="fa-brands fa-github"></i> Source Code
                             </a>
                         <?php endif; ?>
@@ -114,9 +125,53 @@ require_once INCLUDES_PATH . 'navbar.php';
 <section class="section" style="padding-top: 2rem;">
     <div class="container">
         <!-- Cover Banner Image -->
-        <?php if (!empty($project['thumbnail']) && file_exists(PORTFOLIO_UPLOAD_PATH . $project['thumbnail'])): ?>
+        <?php
+        $hasThumb = !empty($project['thumbnail']) && file_exists(PORTFOLIO_UPLOAD_PATH . $project['thumbnail']);
+        $thumbSrc = $hasThumb ? (BASE_URL . 'assets/uploads/portfolio/' . $project['thumbnail']) : '';
+        $hasVideoFile = !empty($project['video_file']) && file_exists(PORTFOLIO_UPLOAD_PATH . $project['video_file']);
+        $parsedVideoUrl = parseVideoEmbedUrl($project['video_url'] ?? '');
+        ?>
+        <?php if ($hasThumb): ?>
             <div class="project-cover-container">
-                <img src="<?= e(BASE_URL . 'assets/uploads/portfolio/' . $project['thumbnail']) ?>" alt="<?= e($project['title']) ?>" class="project-cover-img">
+                <img src="<?= e($thumbSrc) ?>" alt="<?= e($project['title']) ?>" class="project-cover-img">
+            </div>
+        <?php endif; ?>
+
+        <!-- Project Video Showcase -->
+        <?php if ($hasVideoFile || $parsedVideoUrl !== null): ?>
+            <div class="project-video-section">
+                <?php if ($hasVideoFile): ?>
+                    <div class="project-video-wrapper">
+                        <video controls playsinline preload="metadata" <?= $hasThumb ? 'poster="' . e($thumbSrc) . '"' : '' ?>>
+                            <source src="<?= e(BASE_URL . 'assets/uploads/portfolio/' . $project['video_file']) ?>">
+                            Browser Anda tidak mendukung pemutar video HTML5.
+                        </video>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($parsedVideoUrl !== null): ?>
+                    <?php if ($parsedVideoUrl['type'] === 'iframe'): ?>
+                        <div class="project-video-wrapper">
+                            <iframe src="<?= e($parsedVideoUrl['src']) ?>" title="<?= e($project['title']) ?> Video"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen loading="lazy"></iframe>
+                        </div>
+                    <?php elseif ($parsedVideoUrl['type'] === 'video'): ?>
+                        <div class="project-video-wrapper">
+                            <video controls playsinline preload="metadata" <?= $hasThumb ? 'poster="' . e($thumbSrc) . '"' : '' ?>>
+                                <source src="<?= e($parsedVideoUrl['src']) ?>">
+                                Browser Anda tidak mendukung pemutar video HTML5.
+                            </video>
+                        </div>
+                    <?php else: ?>
+                        <div style="margin-top: 1rem;">
+                            <a href="<?= e($parsedVideoUrl['src']) ?>" target="_blank" rel="noopener noreferrer"
+                                class="btn btn-primary">
+                                <i class="fa-solid fa-play"></i> Tonton Video Project
+                            </a>
+                        </div>
+                    <?php endif; ?>
+                <?php endif; ?>
             </div>
         <?php endif; ?>
 
@@ -126,35 +181,45 @@ require_once INCLUDES_PATH . 'navbar.php';
                 <?php if (!empty($project['description'])): ?>
                     <div class="case-block">
                         <h3>Project Overview</h3>
-                        <p><?= nl2br(e($project['description'])) ?></p>
+                        <p>
+                            <?= nl2br(e($project['description'])) ?>
+                        </p>
                     </div>
                 <?php endif; ?>
 
                 <?php if (!empty($project['problem'])): ?>
                     <div class="case-block">
                         <h3>The Problem & Challenge</h3>
-                        <p><?= nl2br(e($project['problem'])) ?></p>
+                        <p>
+                            <?= nl2br(e($project['problem'])) ?>
+                        </p>
                     </div>
                 <?php endif; ?>
 
                 <?php if (!empty($project['solution'])): ?>
                     <div class="case-block">
                         <h3>The Solution & Architecture</h3>
-                        <p><?= nl2br(e($project['solution'])) ?></p>
+                        <p>
+                            <?= nl2br(e($project['solution'])) ?>
+                        </p>
                     </div>
                 <?php endif; ?>
 
                 <?php if (!empty($project['features'])): ?>
                     <div class="case-block">
                         <h3>Key Features & Capabilities</h3>
-                        <p><?= nl2br(e($project['features'])) ?></p>
+                        <p>
+                            <?= nl2br(e($project['features'])) ?>
+                        </p>
                     </div>
                 <?php endif; ?>
 
                 <?php if (!empty($project['result'])): ?>
                     <div class="case-block">
                         <h3>Outcome & Impact</h3>
-                        <p><?= nl2br(e($project['result'])) ?></p>
+                        <p>
+                            <?= nl2br(e($project['result'])) ?>
+                        </p>
                     </div>
                 <?php endif; ?>
             </div>
@@ -166,7 +231,9 @@ require_once INCLUDES_PATH . 'navbar.php';
                         <h4>Technologies Used</h4>
                         <div class="tech-tag-list">
                             <?php foreach ($techList as $t): ?>
-                                <span class="tech-tag"><?= e($t) ?></span>
+                                <span class="tech-tag">
+                                    <?= e($t) ?>
+                                </span>
                             <?php endforeach; ?>
                         </div>
                     </div>
@@ -177,12 +244,14 @@ require_once INCLUDES_PATH . 'navbar.php';
                         <h4>Project Links</h4>
                         <div style="display: flex; flex-direction: column; gap: 0.75rem;">
                             <?php if (!empty($project['demo_url'])): ?>
-                                <a href="<?= e($project['demo_url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width: 100%;">
+                                <a href="<?= e($project['demo_url']) ?>" target="_blank" rel="noopener noreferrer"
+                                    class="btn btn-primary" style="width: 100%;">
                                     <i class="fa-solid fa-arrow-up-right-from-square"></i> Visit Live Demo
                                 </a>
                             <?php endif; ?>
                             <?php if (!empty($project['github_url'])): ?>
-                                <a href="<?= e($project['github_url']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="width: 100%;">
+                                <a href="<?= e($project['github_url']) ?>" target="_blank" rel="noopener noreferrer"
+                                    class="btn btn-secondary" style="width: 100%;">
                                     <i class="fa-brands fa-github"></i> View on GitHub
                                 </a>
                             <?php endif; ?>
@@ -192,8 +261,10 @@ require_once INCLUDES_PATH . 'navbar.php';
 
                 <div class="sidebar-widget" style="background-color: var(--bg-subtle);">
                     <h4>Need Something Similar?</h4>
-                    <p style="font-size: 0.9rem; margin-bottom: 1rem;">Let's collaborate on your next web application or design project.</p>
-                    <a href="<?= e(BASE_URL) ?>index.php#contact" class="btn btn-outline-navy btn-sm" style="width: 100%;">
+                    <p style="font-size: 0.9rem; margin-bottom: 1rem;">Let's collaborate on your next web application or
+                        design project.</p>
+                    <a href="<?= e(BASE_URL) ?>index.php#contact" class="btn btn-outline-navy btn-sm"
+                        style="width: 100%;">
                         Get In Touch
                     </a>
                 </div>
@@ -206,12 +277,13 @@ require_once INCLUDES_PATH . 'navbar.php';
                 <h3 style="margin-bottom: 1.5rem; font-size: 1.5rem;">Project Gallery & Screenshots</h3>
                 <div class="gallery-grid">
                     <?php foreach ($galleryImages as $gImg): ?>
-                        <?php 
+                        <?php
                         $imgPath = PORTFOLIO_UPLOAD_PATH . $gImg['image'];
                         if (file_exists($imgPath)):
-                        ?>
+                            ?>
                             <div class="gallery-item" data-src="<?= e(BASE_URL . 'assets/uploads/portfolio/' . $gImg['image']) ?>">
-                                <img src="<?= e(BASE_URL . 'assets/uploads/portfolio/' . $gImg['image']) ?>" alt="Gallery Image" loading="lazy">
+                                <img src="<?= e(BASE_URL . 'assets/uploads/portfolio/' . $gImg['image']) ?>" alt="Gallery Image"
+                                    loading="lazy">
                                 <div class="gallery-overlay">
                                     <i class="fa-solid fa-magnifying-glass-plus"></i>
                                 </div>
@@ -223,7 +295,8 @@ require_once INCLUDES_PATH . 'navbar.php';
         <?php endif; ?>
 
         <!-- Bottom Back Button -->
-        <div style="margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+        <div
+            style="margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
             <a href="<?= e(BASE_URL) ?>portfolio.php" class="btn btn-secondary">
                 <i class="fa-solid fa-arrow-left"></i> Back to All Projects
             </a>

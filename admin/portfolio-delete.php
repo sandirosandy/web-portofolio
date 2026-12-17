@@ -14,7 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    $id = (int)($_POST['id'] ?? 0);
+    $id = (int) ($_POST['id'] ?? 0);
     if ($id <= 0) {
         flash('error', 'ID project tidak valid.', 'danger');
         header('Location: ' . BASE_URL . 'admin/portfolio.php');
@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $db->beginTransaction();
 
         // 1. Fetch project info to clean files
-        $stmt = $db->prepare("SELECT title, thumbnail FROM portfolio WHERE id = ?");
+        $stmt = $db->prepare("SELECT title, thumbnail, video_file FROM portfolio WHERE id = ?");
         $stmt->execute([$id]);
         $project = $stmt->fetch();
 
@@ -42,6 +42,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $thumbPath = PORTFOLIO_UPLOAD_PATH . $project['thumbnail'];
             if (file_exists($thumbPath)) {
                 @unlink($thumbPath);
+            }
+        }
+
+        // Delete uploaded video file if present
+        if (!empty($project['video_file'])) {
+            $videoPath = PORTFOLIO_UPLOAD_PATH . basename($project['video_file']);
+            if (file_exists($videoPath)) {
+                @unlink($videoPath);
             }
         }
 

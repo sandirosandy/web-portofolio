@@ -53,6 +53,27 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // 3b. Video Upload Instant Preview
+  const videoInput = document.querySelector('#video_file');
+  const videoPreview = document.querySelector('#videoPreview');
+  if (videoInput && videoPreview) {
+    let activeVideoObjectUrl = null;
+    videoInput.addEventListener('change', () => {
+      if (activeVideoObjectUrl) {
+        URL.revokeObjectURL(activeVideoObjectUrl);
+        activeVideoObjectUrl = null;
+      }
+      if (videoInput.files && videoInput.files[0]) {
+        activeVideoObjectUrl = URL.createObjectURL(videoInput.files[0]);
+        videoPreview.src = activeVideoObjectUrl;
+        videoPreview.style.display = 'block';
+      } else {
+        videoPreview.removeAttribute('src');
+        videoPreview.style.display = 'none';
+      }
+    });
+  }
+
   // 4. Delete Confirmation Helper
   const deleteForms = document.querySelectorAll('.delete-confirm-form');
   deleteForms.forEach(form => {

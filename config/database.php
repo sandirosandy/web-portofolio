@@ -29,6 +29,8 @@ class Database {
 
                 if ($needInit) {
                     self::initializeDatabase(self::$instance);
+                } else {
+                    self::ensureSchemaMigrations(self::$instance);
                 }
             } catch (PDOException $e) {
                 // Log and show user-friendly error
@@ -54,6 +56,21 @@ class Database {
             if (function_exists('seedDatabase')) {
                 seedDatabase($pdo);
             }
+        }
+    }
+
+    /**
+     * Apply non-destructive column migrations for existing SQLite databases.
+     */
+    private static function ensureSchemaMigrations(PDO $pdo): void {
+        $cols = $pdo->query('PRAGMA table_info(portfolio)')->fetchAll();
+        $existingCols = array_column($cols, 'name');
+
+        if (!in_array('video_file', $existingCols, true)) {
+            $pdo->exec('ALTER TABLE portfolio ADD COLUMN video_file TEXT');
+        }
+        if (!in_array('video_url', $existingCols, true)) {
+            $pdo->exec('ALTER TABLE portfolio ADD COLUMN video_url TEXT');
         }
     }
 }

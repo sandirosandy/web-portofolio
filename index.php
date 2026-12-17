@@ -171,6 +171,9 @@ require_once INCLUDES_PATH . 'navbar.php';
                             <?php else: ?>
                                 <img src="<?= e(BASE_URL . 'assets/uploads/portfolio/thumb-portfolio.svg') ?>" alt="<?= e($p['title']) ?>" loading="lazy">
                             <?php endif; ?>
+                            <?php if (!empty($p['video_file']) || !empty($p['video_url'])): ?>
+                                <span class="portfolio-video-badge"><i class="fa-solid fa-play"></i> Video</span>
+                            <?php endif; ?>
                         </a>
                         <div class="portfolio-card-body">
                             <div class="portfolio-meta">
